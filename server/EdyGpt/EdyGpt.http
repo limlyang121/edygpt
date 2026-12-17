@@ -1,0 +1,6 @@
+@EdyGpt_HostAddress = http://localhost:5282
+
+GET {{EdyGpt_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
