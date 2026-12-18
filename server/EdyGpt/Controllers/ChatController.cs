@@ -1,4 +1,5 @@
 ﻿using EdyGpt.Models;
+using EdyGpt.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,9 +10,14 @@ namespace EdyGpt.Controllers
     public class ChatController : ControllerBase
     {
         private const int MaxMessageLength = 2000;
+        private readonly IChatService _chatService;
+        public ChatController(IChatService chatService)
+        {
+            _chatService = chatService;
+        }
 
         [HttpPost]
-        public ActionResult<ChatResponse> Post (ChatRequest request)
+        public async Task<ActionResult<ChatResponse>> Post(ChatRequest request, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(request.Message))
             {
@@ -23,9 +29,13 @@ namespace EdyGpt.Controllers
                 return Problem(title: $"Message is longer than {MaxMessageLength} characters.", statusCode: StatusCodes.Status400BadRequest);
             }
 
-            ChatResponse response = new ChatResponse("You said: " + request.Message);
-            return Ok(response);
-        }
+            string? reply = await _chatService.GetReplyAsync(request.Message, cancellationToken);
+            if (reply == null)
+            {
+                return Problem(title: "The AI couldn't answer right now. Please try again.", statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
 
+            return Ok(new ChatResponse(reply));
+        }
     }
 }
