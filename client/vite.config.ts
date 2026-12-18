@@ -8,4 +8,11 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  server: {
+    //In Development, forward /api request to the ASP.net Core backend
+    //The browser only talks to Vite, so the backend need no CORS Setup
+    proxy: {
+      '/api' : 'http://localhost:5282'
+    }
+  }
 })
